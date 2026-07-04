@@ -1,0 +1,19 @@
+ontology_name: med_diagnosis_sql
+description: Clinical SQLite warehouse ontology for text-to-SQL
+tables:
+  - name: patient
+    joins: [encounter, diagnosis, lab_result, medication, vital_sign, symptom]
+  - name: encounter
+    joins: [patient, provider, diagnosis, lab_result, vital_sign, symptom]
+  - name: diagnosis
+    joins: [patient, encounter]
+  - name: lab_result
+    joins: [patient, encounter]
+  - name: medication
+    joins: [patient]
+  - name: vital_sign
+    joins: [patient, encounter]
+  - name: symptom
+    joins: [patient, encounter]
+  - name: provider
+    joins: [encounter]

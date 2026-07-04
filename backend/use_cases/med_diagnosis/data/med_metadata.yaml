@@ -1,0 +1,22 @@
+glossary:
+  HbA1c: "Glycated Hemoglobin A1c - average blood glucose over 2-3 months. >6.5% = diabetes"
+  A1C: "Same as HbA1c"
+  eGFR: "Estimated Glomerular Filtration Rate - kidney function marker. <60 = CKD"
+  T2DM: "Type 2 Diabetes Mellitus - ICD-10 E11"
+  HTN: "Hypertension - ICD-10 I10"
+  CKD: "Chronic Kidney Disease - ICD-10 N18"
+  MI: "Myocardial Infarction / Heart Attack - ICD-10 I21"
+  BP: "Blood Pressure (systolic/diastolic mmHg)"
+  LDL: "Low-Density Lipoprotein cholesterol"
+  BMI: "Body Mass Index"
+  CBC: "Complete Blood Count"
+  BMP: "Basic Metabolic Panel"
+
+table_aliases:
+  patient: [patients, pt, pts]
+  lab_result: [labs, lab results, laboratory, test results]
+  medication: [meds, medications, prescriptions, drugs]
+  diagnosis: [diagnoses, dx, icd]
+  encounter: [visits, encounters, admissions]
+  vital_sign: [vitals, vital signs]
+  symptom: [symptoms, complaints]

@@ -1,0 +1,159 @@
+profile_name: med_diagnosis
+display_name: Medical Diagnosis Assistant
+
+taxonomy:
+  schema_labels: [Table, Column, BusinessTerm, ViewDef]
+  table_labels: [Table]
+  column_labels: [Column]
+  term_labels: [BusinessTerm]
+
+engine:
+  vector_indexes:
+    - label: Entity
+      index_name: med_entity_emb
+      embedding_property: embedding
+      text_property: description
+    - label: Table
+      index_name: med_table_emb
+      embedding_property: embedding
+      text_property: description
+    - label: Column
+      index_name: med_column_emb
+      embedding_property: embedding
+      text_property: description
+    - label: BusinessTerm
+      index_name: med_businessterm_emb
+      embedding_property: embedding
+      text_property: definition
+
+  subgraph:
+    labels_allowlist:
+      - Table
+      - Column
+      - BusinessTerm
+      - ViewDef
+      - Patient
+      - Encounter
+      - Diagnosis
+      - Symptom
+      - LabResult
+      - Medication
+      - Provider
+      - ClinicalGuideline
+      - Procedure
+    relationship_types_allowlist:
+      - HAS_COLUMN
+      - JOINS
+      - REFERENCES
+      - DESCRIBES
+      - HAS_DIAGNOSIS
+      - HAS_LAB_RESULT
+      - PRESCRIBED
+      - HAS_ENCOUNTER
+      - HAS_SYMPTOM
+      - TREATED_BY
+    max_hops: 2
+    max_nodes: 200
+    node_text_fields_by_label:
+      Patient: [patient_id, mrn, age, sex, primary_diagnosis]
+      Diagnosis: [icd10_code, snomed_code, description, certainty]
+      LabResult: [test_name, result_value, unit, abnormal_flag, reference_range]
+      Medication: [drug_name, dose, route, status]
+      Symptom: [name, description, severity]
+      Provider: [name, specialty]
+      Encounter: [encounter_type, encounter_date]
+      Table: [tableName, description]
+      Column: [columnName, dataType, description]
+      BusinessTerm: [term, definition]
+
+  entity_search:
+    enabled: true
+    index_name: med_entity_text_idx
+    k: 15
+    expand_hops: 1
+    score_boost: 0.6
+    labels: [Table, Column, BusinessTerm, Diagnosis, Symptom, Medication]
+    properties: [description, definition, term, columnName, tableName, icd10_code, drug_name]
+
+  query_expansion:
+    lexicon:
+      synonym_groups:
+        - term: HbA1c
+          canonical: glycated_hemoglobin
+          aliases: [A1C, glycated hemoglobin, hemoglobin a1c]
+        - term: MI
+          canonical: myocardial_infarction
+          aliases: [heart attack, myocardial infarction]
+        - term: BP
+          canonical: blood_pressure
+          aliases: [blood pressure]
+        - term: CKD
+          canonical: chronic_kidney_disease
+          aliases: [chronic kidney disease]
+        - term: T2DM
+          canonical: type2_diabetes
+          aliases: [type 2 diabetes, diabetes mellitus type 2]
+        - term: HTN
+          canonical: hypertension
+          aliases: [hypertension, high blood pressure]
+
+lifecycle:
+  seed_batch_id: med_demo_v1
+
+loader:
+  seed_batch_id: med_demo_v1
+  vector_index_name_template: "med_{label}_emb"
+  fulltext_index_name: med_entity_text_idx
+  super_label: Entity
+  ontology_path: use_cases/med_diagnosis/data/text_to_sql.ontology.yaml
+
+sql_bridge:
+  harvested_catalog: use_cases/med_diagnosis/data/harvested.json
+  glossary_yaml: use_cases/med_diagnosis/data/med_metadata.yaml
+
+query_generation:
+  sql:
+    system_prompt: |
+      You are a SQL expert for a clinical SQLite database.
+      Rules:
+      - Write SQLite-compatible SELECT statements only. No INSERT/UPDATE/DELETE/DROP.
+      - Always add LIMIT {max_rows} unless query is COUNT(*).
+      - For "how many" questions use COUNT(*).
+      - Resolve abbreviations using the GLOSSARY section.
+      - Use exact enum values shown in [enum: ...] metadata.
+      - Use LOWER() for case-insensitive string matching.
+      - Join patient -> encounter -> lab_result using FK hints in schema.
+      - Return only the SQL query, no explanation.
+
+synthesis:
+  sql:
+    system_prompt: |
+      You are a clinical data analyst. Answer the user's question using only the SQL query results provided.
+      Be concise, factual, and clinically precise. Do not invent data not in the results.
+      Format numbers clearly. If results are empty, say no matching records were found.
+
+ui:
+  node_groups:
+    - label: Patient
+      colour: "#3b82f6"
+    - label: Diagnosis
+      colour: "#ef4444"
+    - label: LabResult
+      colour: "#10b981"
+    - label: Medication
+      colour: "#f59e0b"
+    - label: Symptom
+      colour: "#8b5cf6"
+    - label: Provider
+      colour: "#06b6d4"
+    - label: Encounter
+      colour: "#64748b"
+    - label: Table
+      colour: "#6366f1"
+    - label: Column
+      colour: "#a3e635"
+    - label: BusinessTerm
+      colour: "#fb923c"
+
+retrieval:
+  pipelines_enabled: [hybrid_rag, text2cypher]
